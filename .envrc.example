@@ -1,0 +1,10 @@
+# Claude Code configuration to use LiteLLM proxy
+# Set these environment variables to use Claude Code (claude-code CLI)
+# with the local LiteLLM proxy instead of Anthropic's API directly
+
+export ANTHROPIC_BASE_URL=http://localhost:4000
+export ANTHROPIC_AUTH_TOKEN=sk-secureme
+export ANTHROPIC_API_KEY=""
+export ANTHROPIC_DEFAULT_SONNET_MODEL=gemini-2.5-pro
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=gemini-2.5-flash
+export ANTHROPIC_DEFAULT_OPUS_MODEL=gemini-2.5-pro

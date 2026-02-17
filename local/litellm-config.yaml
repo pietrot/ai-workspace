@@ -1,0 +1,71 @@
+model_list:
+  # Gemini models via Google AI Studio (using Gemini 2.5 - current stable)
+  - model_name: gemini-2.5-flash
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+    model_info:
+      supports_web_search: true
+
+  - model_name: gemini-2.5-pro
+    litellm_params:
+      model: gemini/gemini-2.5-pro
+      api_key: os.environ/GEMINI_API_KEY
+    model_info:
+      supports_web_search: true
+
+  - model_name: gemini-2.5-flash-image
+    litellm_params:
+      model: gemini/gemini-2.5-flash-image
+      api_key: os.environ/GEMINI_API_KEY
+    model_info:
+      mode: image_generation
+      supports_web_search: true
+
+  - model_name: gemini-3-pro-image-preview
+    litellm_params:
+      model: gemini/gemini-3-pro-image-preview
+      api_key: os.environ/GEMINI_API_KEY
+    model_info:
+      mode: image_generation
+      supports_web_search: true
+
+  # Local Ollama models (no API key needed,uncomment to use)
+  # - model_name: ollama-qwen3
+  #   litellm_params:
+  #     model: ollama/qwen3:latest
+  #     api_base: http://ollama:11434
+  # - model_name: ollama-llama
+  #   litellm_params:
+  #     model: ollama/llama3.2:latest
+  #     api_base: http://ollama:11434
+
+litellm_settings:
+  # Enable detailed logging
+  set_verbose: true
+
+  # Enable caching for faster responses
+  cache: true
+  cache_params:
+    type: "redis"
+    host: "redis"
+    port: 6379
+    password: "secureme"
+
+  # Enable prompt caching across models
+  # Automatically injects cache_control on system messages
+  cache_control_injection_points:
+    - location: "message"
+      role: "system"
+
+  # Set default timeouts
+  request_timeout: 600
+
+  # Enable streaming support
+  stream: true
+
+general_settings:
+  master_key: sk-secureme
+  database_url: postgresql://admin:secureme@postgres:5432/litellm_db
+  store_model_in_db: true
+  store_prompts_in_spend_logs: true

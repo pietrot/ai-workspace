@@ -1,0 +1,84 @@
+services:
+  postgres:
+    container_name: dev-postgres
+    image: postgres:14
+    ports:
+      - "5432:5432"
+    command: ["postgres"]
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secureme
+      POSTGRES_DB: main_db
+      PGDATA: /var/lib/postgresql/data/
+    volumes:
+      - ./init/db.sql:/docker-entrypoint-initdb.d/db.sql
+      - ./data/postgresql:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "5432"]
+      interval: 30s
+      timeout: 10s
+      retries: 15
+
+  redis:
+    container_name: dev-redis
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  litellm:
+    container_name: dev-litellm
+    image: ghcr.io/berriai/litellm:main-latest
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm-config.yaml:/app/config.yaml
+    command: --config /app/config.yaml --detailed_debug
+    env_file:
+      - ../.env
+    environment:
+      - DATABASE_URL=postgresql://admin:secureme@postgres:5432/litellm_db
+      - LITELLM_MASTER_KEY=sk-secureme
+      - STORE_MODEL_IN_DB=True
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  gcs-emulator:
+    container_name: dev-gcs
+    image: fsouza/fake-gcs-server:latest
+    ports:
+      - "4443:4443"
+    volumes:
+      - ./data/gcs:/data
+    command: -scheme http -host 0.0.0.0 -port 4443 -external-url http://localhost:4443
+    healthcheck:
+      test:
+        ["CMD", "wget", "--spider", "-q", "http://localhost:4443/storage/v1/b"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  ollama:
+    container_name: dev-ollama
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./data/ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5

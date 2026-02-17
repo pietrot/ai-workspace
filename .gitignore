@@ -1,0 +1,12 @@
+# os
+.DS_Store
+
+# local env files
+.env*
+!.env.example
+.envrc
+!.envrc.example
+
+# local data
+/local/data
+!/local/data/.gitkeep
